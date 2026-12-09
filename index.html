@@ -1,0 +1,1871 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#3B5249" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Raíces BDT" />
+  <title>Raíces BDT · Análisis Transgeneracional</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fuente Inter y Merriweather para toque clínico/humanista -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Merriweather', 'serif'],
+          },
+          colors: {
+            salvia: {
+              50: '#F4F7F5',
+              100: '#E3EBE6',
+              200: '#C5D6CC',
+              500: '#517164',
+              600: '#3B5249',
+              700: '#2D3F38',
+              800: '#1F2C27',
+            },
+            tierra: {
+              50: '#FAF8F5',
+              100: '#F3EFEA',
+              200: '#E5DDD3',
+              300: '#D2C4B4',
+              500: '#9C8265',
+              700: '#6E5840',
+            },
+            dorado: {
+              100: '#FDF6E7',
+              300: '#F3D493',
+              500: '#C8963E',
+              600: '#A67828',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1F2C27;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: 5.5rem;
+    }
+    .font-serif-title {
+      font-family: 'Merriweather', serif;
+    }
+    /* Ocultar scrollbars en chips horizontales manteniendo desplazamiento */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Animación suave para modales y tarjetas */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-card {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-salvia-200 selection:text-salvia-800">
+
+  <!-- ==================== BARRA SUPERIOR (APP BAR) ==================== -->
+  <header class="sticky top-0 z-30 bg-salvia-600 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-salvia-700 border border-salvia-500 flex items-center justify-center shrink-0 shadow-inner">
+          <!-- Ícono Árbol Transgeneracional SVG -->
+          <svg class="w-5 h-5 text-dorado-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8m0 0c-3.5 0-6-2.5-6-6 0-2.5 2-4.5 4.5-4.5.6 0 1.1.1 1.5.3.4-.2.9-.3 1.5-.3C16 2.5 18 4.5 18 7c0 3.5-2.5 6-6 6zm0 4h4m-4 2H8" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-serif-title text-base font-bold tracking-tight leading-tight truncate">Raíces BDT</h1>
+          <p class="text-[11px] text-salvia-200 truncate">Análisis Transgeneracional · ±10 días</p>
+        </div>
+      </div>
+
+      <!-- Selector rápido de expediente y acciones -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <select id="caseSelector" aria-label="Seleccionar consultante"
+          class="bg-salvia-700 text-white text-xs font-medium rounded-xl px-2.5 py-2 border border-salvia-500 focus:outline-none focus:ring-2 focus:ring-dorado-300 max-w-[135px] sm:max-w-[180px] truncate">
+        </select>
+
+        <button onclick="openNewCaseModal()" title="Nuevo consultante"
+          class="p-2 rounded-xl bg-dorado-500 hover:bg-dorado-600 active:scale-95 text-white transition shadow-sm" aria-label="Nuevo expediente">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+
+        <button onclick="openBackupModal()" title="Respaldo y Ajustes"
+          class="p-2 rounded-xl bg-salvia-700 hover:bg-salvia-800 active:scale-95 text-salvia-100 border border-salvia-500 transition" aria-label="Opciones y respaldo">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" class="hidden"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== NOTIFICACIÓN TOAST (SIN ALERT) ==================== -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[92%] max-w-md flex flex-col gap-2"></div>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main class="max-w-3xl mx-auto px-3.5 pt-4 space-y-4">
+
+    <!-- ==================== PESTAÑA 1: CONSULTANTE Y SU ÁRBOL ==================== -->
+    <section id="tab-consultante" class="space-y-4">
+
+      <!-- Tarjeta del Consultante Principal -->
+      <div class="bg-white rounded-2xl shadow-sm border border-tierra-200 overflow-hidden animate-card">
+        <div class="bg-gradient-to-r from-salvia-50 to-tierra-50 px-4 py-3 border-b border-tierra-200 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-salvia-600 text-white uppercase tracking-wider shrink-0">Consultante</span>
+            <h2 id="consultantDisplayName" class="font-bold text-salvia-800 text-base sm:text-lg truncate">Cargando...</h2>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="openEditConsultantModal()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-tierra-100 text-salvia-700 border border-tierra-200 text-xs font-semibold flex items-center gap-1 shadow-xs active:scale-95 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+              Editar
+            </button>
+            <button onclick="confirmDeleteCurrentCase()" title="Eliminar expediente" class="p-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-tierra-200 text-xs active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 space-y-3">
+          <!-- Grid de fechas clave del consultante -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div class="bg-tierra-50 rounded-xl p-2.5 border border-tierra-200/70">
+              <p class="text-[11px] font-medium text-tierra-700">Nacimiento</p>
+              <p id="consultantBirthDisplay" class="text-sm font-bold text-salvia-800 mt-0.5">—</p>
+              <p id="consultantAgeDisplay" class="text-[11px] text-salvia-600 mt-0.5">—</p>
+            </div>
+            <div class="bg-tierra-50 rounded-xl p-2.5 border border-tierra-200/70">
+              <p class="text-[11px] font-medium text-tierra-700">Concepción Teórica</p>
+              <p id="consultantConceptionDisplay" class="text-sm font-bold text-salvia-800 mt-0.5">—</p>
+              <p id="consultantGestationNote" class="text-[11px] text-tierra-500 mt-0.5">+3 meses del nac.</p>
+            </div>
+            <div class="col-span-2 sm:col-span-1 bg-salvia-50 rounded-xl p-2.5 border border-salvia-200">
+              <p class="text-[11px] font-medium text-salvia-700">Columna Afinidad</p>
+              <p id="consultantColumnDisplay" class="text-sm font-bold text-salvia-700 mt-0.5">—</p>
+              <p id="consultantColumnMonths" class="text-[11px] text-salvia-600 mt-0.5">—</p>
+            </div>
+          </div>
+
+          <!-- Profesión, Motivo y Eventos del Consultante -->
+          <div id="consultantDetailsBox" class="space-y-2 text-xs text-salvia-800"></div>
+        </div>
+      </div>
+
+      <!-- Barra de resumen de afinidades con el Consultante -->
+      <div class="grid grid-cols-4 gap-2 text-center">
+        <div class="bg-white rounded-2xl p-2.5 border border-tierra-200 shadow-xs">
+          <span id="statDobles" class="block text-lg font-bold text-emerald-700">0</span>
+          <span class="text-[11px] font-medium text-tierra-700">Dobles</span>
+        </div>
+        <div class="bg-white rounded-2xl p-2.5 border border-tierra-200 shadow-xs">
+          <span id="statYacentes" class="block text-lg font-bold text-purple-700">0</span>
+          <span class="text-[11px] font-medium text-tierra-700">Yacentes</span>
+        </div>
+        <div class="bg-white rounded-2xl p-2.5 border border-tierra-200 shadow-xs">
+          <span id="statHerederos" class="block text-lg font-bold text-amber-700">0</span>
+          <span class="text-[11px] font-medium text-tierra-700">Herederos</span>
+        </div>
+        <div class="bg-white rounded-2xl p-2.5 border border-tierra-200 shadow-xs">
+          <span id="statMaestros" class="block text-lg font-bold text-sky-700">0</span>
+          <span class="text-[11px] font-medium text-tierra-700">Maestros</span>
+        </div>
+      </div>
+
+      <!-- Encabezado lista de familiares + Botón Agregar -->
+      <div class="flex items-center justify-between pt-1">
+        <div>
+          <h3 class="font-bold text-salvia-800 text-base">Miembros del Clan (<span id="familyCount">0</span>)</h3>
+          <p class="text-xs text-tierra-700">Análisis automático respecto al consultante</p>
+        </div>
+        <button onclick="openMemberModal()" class="px-4 py-2.5 rounded-2xl bg-salvia-600 hover:bg-salvia-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Agregar familiar
+        </button>
+      </div>
+
+      <!-- Filtro rápido de rama o afinidad -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="setFamilyFilter('ALL')" data-fam-filter="ALL" class="fam-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-salvia-600 text-white shrink-0 transition">Todos</button>
+        <button onclick="setFamilyFilter('AFFINE')" data-fam-filter="AFFINE" class="fam-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-salvia-700 border border-tierra-200 shrink-0 transition">Con relación</button>
+        <button onclick="setFamilyFilter('Materna')" data-fam-filter="Materna" class="fam-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-salvia-700 border border-tierra-200 shrink-0 transition">Rama Materna</button>
+        <button onclick="setFamilyFilter('Paterna')" data-fam-filter="Paterna" class="fam-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-salvia-700 border border-tierra-200 shrink-0 transition">Rama Paterna</button>
+        <button onclick="setFamilyFilter('Propia/Descendencia')" data-fam-filter="Propia/Descendencia" class="fam-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-salvia-700 border border-tierra-200 shrink-0 transition">Propia / Hijos</button>
+      </div>
+
+      <!-- Contenedor de tarjetas de familiares -->
+      <div id="familyListContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA 2: CRUCES ENTRE FAMILIARES ==================== -->
+    <section id="tab-cruces" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-tierra-200 shadow-xs space-y-3">
+        <div>
+          <h2 class="font-serif-title font-bold text-salvia-800 text-base">Cruces Internos del Clan</h2>
+          <p class="text-xs text-tierra-700 mt-0.5">Detecta dobles, yacentes, herederos universales, maestros y repeticiones entre cualquier par de integrantes (incluyendo al consultante).</p>
+        </div>
+
+        <!-- Filtros de cruces -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-tierra-700 mb-1">Filtrar por integrante:</label>
+            <select id="crossMemberFilter" onchange="renderCrossesTab()" class="w-full rounded-xl border border-tierra-200 bg-tierra-50 px-3 py-2 text-xs font-medium text-salvia-800 focus:outline-none focus:ring-2 focus:ring-salvia-500">
+              <option value="ALL">Todo el árbol (todos contra todos)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-tierra-700 mb-1">Tipo de vínculo:</label>
+            <select id="crossTypeFilter" onchange="renderCrossesTab()" class="w-full rounded-xl border border-tierra-200 bg-tierra-50 px-3 py-2 text-xs font-medium text-salvia-800 focus:outline-none focus:ring-2 focus:ring-salvia-500">
+              <option value="ALL">Todos los vínculos detectados</option>
+              <option value="DOBLE">Dobles (Nacimiento / Concepción)</option>
+              <option value="YACENTE_HEREDERO">Yacentes y Herederos Universales</option>
+              <option value="MAESTRO">Maestros (±6 meses)</option>
+              <option value="LEALTAD">Lealtades / Eventos / Nombre / Profesión</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="crossesSummaryBanner" class="text-xs font-semibold text-salvia-700 px-1"></div>
+      <div id="crossesListContainer" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA 3: PATRONES Y COLUMNAS ==================== -->
+    <section id="tab-patrones" class="hidden space-y-4">
+      <!-- Patrones repetitivos detectados -->
+      <div class="bg-white rounded-2xl p-4 border border-tierra-200 shadow-xs space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-serif-title font-bold text-salvia-800 text-base">Programas y Lealtades del Clan</h2>
+            <p class="text-xs text-tierra-700 mt-0.5">Eventos, síntomas o historias que se repiten en el árbol</p>
+          </div>
+          <button onclick="downloadTextReport()" class="px-3 py-2 rounded-xl bg-salvia-600 hover:bg-salvia-700 active:scale-95 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 shadow-xs transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Reporte
+          </button>
+        </div>
+
+        <div id="patternsContainer" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Tabla de las 3 Columnas de Afinidad -->
+      <div class="bg-white rounded-2xl p-4 border border-tierra-200 shadow-xs space-y-3">
+        <div>
+          <h3 class="font-serif-title font-bold text-salvia-800 text-base">Mapa por Columnas de Afinidad</h3>
+          <p class="text-xs text-tierra-700 mt-0.5">Distribución por meses equivalentes (nacimientos y fallecimientos)</p>
+        </div>
+        <div id="columnsMapContainer" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== NAVEGACIÓN INFERIOR TIPO ANDROID ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-tierra-200 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+    <div class="max-w-3xl mx-auto grid grid-cols-3 h-16">
+      <button onclick="switchTab('consultante')" id="nav-consultante" class="flex flex-col items-center justify-center gap-1 text-salvia-600 font-semibold transition">
+        <div class="px-4 py-1 rounded-full bg-salvia-100 nav-pill transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+        <span class="text-[11px]">Consultante</span>
+      </button>
+
+      <button onclick="switchTab('cruces')" id="nav-cruces" class="flex flex-col items-center justify-center gap-1 text-tierra-500 font-medium transition">
+        <div class="px-4 py-1 rounded-full nav-pill transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+        </div>
+        <span class="text-[11px]">Cruces Clan</span>
+      </button>
+
+      <button onclick="switchTab('patrones')" id="nav-patrones" class="flex flex-col items-center justify-center gap-1 text-tierra-500 font-medium transition">
+        <div class="px-4 py-1 rounded-full nav-pill transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </div>
+        <span class="text-[11px]">Patrones</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL 1: EDITAR / CREAR CONSULTANTE ==================== -->
+  <div id="consultantModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl border border-tierra-200">
+      <div class="sticky top-0 bg-white px-5 py-4 border-b border-tierra-200 flex items-center justify-between z-10">
+        <h3 id="consultantModalTitle" class="font-serif-title font-bold text-salvia-800 text-base">Ficha del Consultante</h3>
+        <button onclick="closeModal('consultantModal')" class="p-2 rounded-full hover:bg-tierra-100 text-tierra-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="consultantForm" onsubmit="saveConsultantForm(event)" class="p-5 space-y-4">
+        <input type="hidden" id="cFormMode" value="edit" />
+
+        <div>
+          <label class="block text-xs font-semibold text-salvia-800 mb-1">Nombre completo *</label>
+          <input type="text" id="cName" required placeholder="Ej. Sofía Hernández"
+            class="w-full rounded-xl border border-tierra-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-salvia-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-salvia-800 mb-1">Fecha de nacimiento *</label>
+            <input type="date" id="cBirthDate" required
+              class="w-full rounded-xl border border-tierra-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-salvia-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-salvia-800 mb-1">Cálculo de Concepción</label>
+            <select id="cGestationDays" class="w-full rounded-xl border border-tierra-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-salvia-500">
+              <option value="3">Estándar (+3 meses exactos)</option>
+              <option value="2">Prematuro (+4 meses)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-salvia-800 mb-1">Profesión / Oficio</label>
+          <input type="text" id="cProfession" placeholder="Ej. Enfermera, Docente, Comerciante..."
+            class="w-full rounded-xl border border-tierra-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-salvia-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-salvia-800 mb-1">Motivo de consulta / Síntoma</label>
+          <textarea id="cReason" rows="2" placeholder="Ej. Dificultad para sostener pareja, migrañas recurrentes, bloqueo económico..."
+            class="w-full rounded-xl border border-tierra-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-salvia-500"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-salvia-800 mb-1.5">Eventos / Patrones vividos por el consultante</label>
+          <div id="cEventChips" class="flex flex-wrap gap-1.5 mb-2"></div>
+          <input type="text" id="cCustomEvents" placeholder="Otros eventos separados por coma (ej. Mudanza forzada, Estafa)"
+            class="w-full rounded-xl border border-tierra-300 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-salvia-500" />
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('consultantModal')" class="flex-1 py-3 rounded-xl border border-tierra-300 text-tierra-700 font-semibold text-sm">Cancelar</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-salvia-600 hover:bg-salvia-700 text-white font-semibold text-sm shadow-md">Guardar Consultante</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: AGREGAR / EDITAR FAMILIAR ==================== -->
+  <div id="memberModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl border border-tierra-200">
+      <div class="sticky top-0 bg-white px-5 py-4 border-b border-tierra-200 flex items-center justify-between z-10">
+        <h3 id="memberModalTitle" class="font-serif-title font-bold text-salvia-800 text-base">Agregar Miembro del Clan</h3>
+        <button onclick="closeModal('memberModal')" class="p-2 rounded-full hover:bg-tierra-100 text-tierra-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="memberForm" onsubmit="saveMemberForm(event)" class="p-5 space-y-4">
+        <input type="hidden" id="mId" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-salvia-800 mb-1">Nombre *</label>
+            <input type="text" id="mName" required placeholder="Ej. María Elena"
+              class="w-full rounded-xl border border-tierra-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-salvia-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-salvia-800 mb-1">Parentesco *</label>
+            <select id="mRelation" onchange="autoSuggestBranch()" class="w-full rounded-xl border border-tierra-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-salvia-500">
+              <option value="Madre">Madre</option>
+              <option value="Padre">Padre</option>
+              <option value="Abuela Materna">Abuela Materna</option>
+              <option value="Abuelo Materno">Abuelo Materno</option>
+              <option value="Abuela Paterna">Abuela Paterna</option>
+              <option value="Abuelo Paterno">Abuelo Paterno</option>
+              <option value="Bisabuelo/a">Bisabuelo/a</option>
+              <option value="Hermano/a">Hermano/a</option>
+              <option value="Hijo/a">Hijo/a</option>
+              <option value="Pareja / Ex">Pareja / Ex</option>
+              <option value="Tío/a">Tío/a</option>
+              <option value="Aborto / No nacido">Aborto / No nacido</option>
+              <option value="Otro">Otro integrante</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-salvia-800 mb-1">Rama familiar</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="mBranch" value="Materna" class="peer hidden" checked>
+              <div class="text-center py-2 px-2 rounded-xl border border-tierra-300 text-xs font-semibold text-tierra-700 peer-checked:bg-salvia-600 peer-checked:text-white peer-checked:border-salvia-600 transition">Materna</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="mBranch" value="Paterna" class="peer hidden">
+              <div class="text-center py-2 px-2 rounded-xl border border-tierra-300 text-xs font-semibold text-tierra-700 peer-checked:bg-salvia-600 peer-checked:text-white peer-checked:border-salvia-600 transition">Paterna</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="mBranch" value="Propia/Descendencia" class="peer hidden">
+              <div class="text-center py-2 px-2 rounded-xl border border-tierra-300 text-xs font-semibold text-tierra-700 peer-checked:bg-salvia-600 peer-checked:text-white peer-checked:border-salvia-600 transition">Propia / Hijos</div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Bloque Fechas de Nacimiento -->
+        <div class="bg-tierra-50 p-3.5 rounded-2xl border border-tierra-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-salvia-800">Fecha de Nacimiento</label>
+            <label class="inline-flex items-center gap-1.5 text-xs text-tierra-700 cursor-pointer">
+              <input type="checkbox" id="mBirthNoYear" onchange="toggleBirthInputMode()" class="rounded text-salvia-600 focus:ring-salvia-500" />
+              <span>Solo día y mes (sin año)</span>
+            </label>
+          </div>
+
+          <div id="mBirthFullWrap">
+            <input type="date" id="mBirthDate"
+              class="w-full rounded-xl border border-tierra-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-salvia-500" />
+          </div>
+
+          <div id="mBirthPartialWrap" class="hidden grid grid-cols-2 gap-2">
+            <select id="mBirthDay" class="rounded-xl border border-tierra-300 bg-white px-3 py-2 text-sm">
+              <option value="">Día...</option>
+            </select>
+            <select id="mBirthMonth" class="rounded-xl border border-tierra-300 bg-white px-3 py-2 text-sm">
+              <option value="">Mes...</option>
+              <option value="1">Enero</option>
+              <option value="2">Febrero</option>
+              <option value="3">Marzo</option>
+              <option value="4">Abril</option>
+              <option value="5">Mayo</option>
+              <option value="6">Junio</option>
+              <option value="7">Julio</option>
+              <option value="8">Agosto</option>
+              <option value="9">Septiembre</option>
+              <option value="10">Octubre</option>
+              <option value="11">Noviembre</option>
+              <option value="12">Diciembre</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Bloque Fecha de Fallecimiento -->
+        <div class="bg-tierra-50 p-3.5 rounded-2xl border border-tierra-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-salvia-800">Fecha de Fallecimiento (opcional)</label>
+            <label class="inline-flex items-center gap-1.5 text-xs text-tierra-700 cursor-pointer">
+              <input type="checkbox" id="mDiedBeforeConception" class="rounded text-purple-600 focus:ring-purple-500" />
+              <span>Murió antes de concepción</span>
+            </label>
+          </div>
+          <input type="date" id="mDeathDate"
+            class="w-full rounded-xl border border-tierra-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-salvia-500" />
+          <p class="text-[11px] text-tierra-700">Si pones la fecha completa con año, la app calcula automáticamente si murió antes o después de la concepción (Yacente vs. Heredero Universal).</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-salvia-800 mb-1">Profesión / Oficio</label>
+          <input type="text" id="mProfession" placeholder="Ej. Costurera, Militar, Maestro, Agricultor..."
+            class="w-full rounded-xl border border-tierra-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-salvia-500" />
+        </div>
+
+        <!-- Marcadores manuales de Doble por Nombre / Profesión / Lealtad -->
+        <div class="bg-salvia-50/70 p-3.5 rounded-2xl border border-salvia-200 space-y-2">
+          <p class="text-xs font-bold text-salvia-800">Vínculos simbólicos adicionales (con Consultante)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-tierra-200 cursor-pointer">
+              <input type="checkbox" id="mManualName" class="rounded text-salvia-600" />
+              <span class="font-medium text-salvia-800">Doble Nombre</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-tierra-200 cursor-pointer">
+              <input type="checkbox" id="mManualProf" class="rounded text-salvia-600" />
+              <span class="font-medium text-salvia-800">Doble Profesión</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-tierra-200 cursor-pointer">
+              <input type="checkbox" id="mManualLoyalty" class="rounded text-salvia-600" />
+              <span class="font-medium text-salvia-800">Lealtad Directa</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Eventos / Patrones del Clan -->
+        <div>
+          <label class="block text-xs font-semibold text-salvia-800 mb-1.5">Eventos / Historias del Clan</label>
+          <div id="mEventChips" class="flex flex-wrap gap-1.5 mb-2"></div>
+          <input type="text" id="mCustomEvents" placeholder="Otros eventos separados por coma (ej. Migración, Cáncer de mama, Adopción)"
+            class="w-full rounded-xl border border-tierra-300 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-salvia-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-salvia-800 mb-1">Notas clínicas</label>
+          <textarea id="mNotes" rows="2" placeholder="Observaciones relevantes de la historia..."
+            class="w-full rounded-xl border border-tierra-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-salvia-500"></textarea>
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('memberModal')" class="flex-1 py-3 rounded-xl border border-tierra-300 text-tierra-700 font-semibold text-sm">Cancelar</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-salvia-600 hover:bg-salvia-700 text-white font-semibold text-sm shadow-md">Guardar Familiar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: RESPALDO E INSTALACIÓN PWA ==================== -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl border border-tierra-200">
+      <div class="flex items-center justify-between border-b border-tierra-200 pb-3">
+        <h3 class="font-serif-title font-bold text-salvia-800 text-base">Respaldo e Instalación Android</h3>
+        <button onclick="closeModal('backupModal')" class="p-1.5 rounded-full hover:bg-tierra-100 text-tierra-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="bg-salvia-50 p-3.5 rounded-2xl border border-salvia-200 space-y-1.5 text-xs text-salvia-800">
+        <p class="font-bold flex items-center gap-1.5">
+          <span>📱</span> Cómo tenerla como App en tu Android:
+        </p>
+        <p class="leading-relaxed text-salvia-700">
+          Abre esta página en <strong>Google Chrome</strong> en tu celular, toca el menú de los <strong>3 puntitos (⋮)</strong> arriba a la derecha y elige <strong>"Agregar a la pantalla principal"</strong> o <strong>"Instalar aplicación"</strong>. Todos tus expedientes se guardan localmente en tu teléfono.
+        </p>
+      </div>
+
+      <div class="space-y-2.5">
+        <p class="text-xs font-bold text-salvia-800">Copia de seguridad de tus casos:</p>
+        <button onclick="exportAllCasesJSON()" class="w-full py-3 px-4 rounded-xl bg-salvia-600 hover:bg-salvia-700 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-xs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Exportar todos los expedientes (.JSON)
+        </button>
+
+        <label class="w-full py-3 px-4 rounded-xl bg-tierra-100 hover:bg-tierra-200 text-salvia-800 font-semibold text-xs flex items-center justify-center gap-2 border border-tierra-300 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Importar respaldo (.JSON)
+          <input type="file" accept=".json" onchange="importCasesJSON(event)" class="hidden" />
+        </label>
+      </div>
+
+      <div class="pt-2 border-t border-tierra-200 flex justify-between items-center">
+        <button onclick="restoreDemoCase()" class="text-xs font-semibold text-dorado-600 hover:underline">Restaurar caso de ejemplo</button>
+        <button onclick="closeModal('backupModal')" class="px-4 py-2 rounded-xl bg-tierra-100 text-xs font-semibold text-tierra-700">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: CONFIRMACIÓN PERSONALIZADA ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl border border-tierra-200">
+      <h3 id="confirmTitle" class="font-bold text-salvia-800 text-base">Confirmar acción</h3>
+      <p id="confirmMessage" class="text-xs text-tierra-700 leading-relaxed">¿Estás seguro?</p>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal('confirmModal')" class="flex-1 py-2.5 rounded-xl border border-tierra-300 text-xs font-semibold text-tierra-700">Cancelar</button>
+        <button id="confirmActionBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. CONFIGURACIÓN PWA (MANIFEST DINÁMICO + ICONO SVG)
+       ========================================================================== */
+    (function registerDynamicPWA() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#3B5249"/><path d="M256 420V256m0 0c-75 0-128-53-128-128 0-53 43-96 96-96 13 0 24 2 32 6 8-4 19-6 32-6 53 0 96 43 96 96 0 75-53 128-128 128zm0 85h85m-85 43h-85" stroke="#F3D493" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+        const manifest = {
+          name: 'Raíces BDT · Análisis Transgeneracional',
+          short_name: 'Raíces BDT',
+          description: 'Herramienta clínica de análisis transgeneracional: dobles, yacentes, herederos universales y maestros.',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#FAF8F5',
+          theme_color: '#3B5249',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(manifestLink);
+      } catch (e) {
+        console.warn('No se pudo generar manifest dinámico:', e);
+      }
+    })();
+
+    /* ==========================================================================
+       2. CONSTANTES Y REGLAS CLÍNICAS BDT
+       ========================================================================== */
+    const STORAGE_KEY = 'raices_bdt_cases_v1';
+    const TOLERANCE_DAYS = 10; // Tolerancia estricta de ±10 días (con cruce entre meses adyacentes)
+
+    const MONTH_NAMES = [
+      '', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+    const MONTH_SHORT = [
+      '', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
+      'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'
+    ];
+
+    const PRESET_EVENTS = [
+      'Divorcio / Separación',
+      'Aborto / Pérdida',
+      'Muerte en parto',
+      'Ruina / Quiebra',
+      'Secreto familiar',
+      'Enfermedad crónica',
+      'Infidelidad / Triángulo',
+      'Accidente grave',
+      'Abandono / Orfandad',
+      'Herencia / Despojo'
+    ];
+
+    // Estado global de la aplicación
+    let appState = {
+      cases: [],
+      activeCaseId: null,
+      familyFilter: 'ALL',
+      activeTab: 'consultante'
+    };
+
+    /* ==========================================================================
+       3. UTILIDADES DE FECHAS Y CÁLCULO TRANSGENERACIONAL (±10 DÍAS)
+       ========================================================================== */
+
+    // Devuelve Columna de Afinidad (1, 2 o 3) según el mes (1-12)
+    function getAffinityColumn(month) {
+      if (!month || month < 1 || month > 12) return null;
+      const mod = month % 3;
+      return mod === 0 ? 3 : mod; // 1,4,7,10 -> 1 | 2,5,8,11 -> 2 | 3,6,9,12 -> 3
+    }
+
+    function getColumnLabel(col) {
+      if (col === 1) return { title: 'Columna 1', months: 'Ene · Abr · Jul · Oct' };
+      if (col === 2) return { title: 'Columna 2', months: 'Feb · May · Ago · Nov' };
+      if (col === 3) return { title: 'Columna 3', months: 'Mar · Jun · Sep · Dic' };
+      return { title: 'Sin columna', months: '—' };
+    }
+
+    // Parsea una fecha YYYY-MM-DD a objeto seguro { year, month, day } sin problemas de zona horaria
+    function parseISODate(isoStr) {
+      if (!isoStr || typeof isoStr !== 'string') return null;
+      const parts = isoStr.split('-').map(Number);
+      if (parts.length !== 3 || !parts[1] || !parts[2]) return null;
+      return { year: parts[0], month: parts[1], day: parts[2] };
+    }
+
+    // Convierte objeto { year, month, day } a Date UTC mediodía
+    function toUTCDate(dObj) {
+      if (!dObj || !dObj.year) return null;
+      return new Date(Date.UTC(dObj.year, dObj.month - 1, dObj.day, 12, 0, 0));
+    }
+
+    // Calcula fecha teórica de concepción sumando +3 meses a la fecha de nacimiento (ej. 11 Feb -> 11 May)
+    function calculateConception(birthObj, monthsToAdd = 3) {
+      if (!birthObj || !birthObj.month || !birthObj.day) return null;
+      const addM = (monthsToAdd === 2 || monthsToAdd === 4) ? 4 : 3;
+      const totalMonths = (birthObj.month - 1) + addM;
+      const targetMonth = (totalMonths % 12) + 1;
+      const yearOffset = Math.floor(totalMonths / 12);
+
+      // Para el año de concepción real en cronología: si nació en mes M, la concepción ocurrió ~9 meses antes
+      // (es decir, en el mismo año si M >= 10, o el año anterior si M <= 9), pero manteniendo mes = M + 3 y mismo día.
+      let conceptionYear = null;
+      if (birthObj.year) {
+        conceptionYear = birthObj.month >= 10 ? birthObj.year : birthObj.year - 1;
+      }
+
+      const refYear = conceptionYear || 2000;
+      const maxDayInMonth = new Date(Date.UTC(refYear, targetMonth, 0)).getUTCDate();
+      return {
+        year: conceptionYear,
+        month: targetMonth,
+        day: Math.min(birthObj.day, maxDayInMonth)
+      };
+    }
+
+    // Formatea { year, month, day } a texto legible (ej. "14 Abr 1988" o "14 Abr")
+    function formatDateObj(dObj) {
+      if (!dObj || !dObj.month || !dObj.day) return '—';
+      const base = `${String(dObj.day).padStart(2, '0')} ${MONTH_SHORT[dObj.month]}`;
+      return dObj.year ? `${base} ${dObj.year}` : base;
+    }
+
+    // Calcula edad actual o edad al fallecer
+    function calculateAgeText(birthObj, deathObj = null) {
+      if (!birthObj || !birthObj.year) return '';
+      const endDt = deathObj && deathObj.year ? toUTCDate(deathObj) : new Date();
+      const startDt = toUTCDate(birthObj);
+      let age = endDt.getUTCFullYear() - startDt.getUTCFullYear();
+      const mDiff = (endDt.getUTCMonth() + 1) - birthObj.month;
+      if (mDiff < 0 || (mDiff === 0 && endDt.getUTCDate() < birthObj.day)) {
+        age--;
+      }
+      if (age < 0) return '';
+      return deathObj && deathObj.year ? `Falleció a los ${age} años` : `${age} años`;
+    }
+
+    /**
+     * Calcula la distancia mínima en días entre dos fechas proyectadas en la misma columna de afinidad
+     * O cruzando directamente al mes anterior/posterior dentro del margen de ±10 días.
+     * Retorna null si no están dentro de la ventana de afinidad, o el número entero de días (0..10).
+     */
+    function getColumnDayDistance(dateA, dateB) {
+      if (!dateA || !dateB || !dateA.month || !dateB.month) return null;
+
+      // 1. Verificar distancia calendario directa (incluyendo cruce al mes anterior o posterior, ej. 28 Ene <-> 3 Feb = 6 días)
+      let minCalendarDiff = 999;
+      for (const y of [2022, 2023, 2024]) {
+        const maxA = new Date(y, dateA.month, 0).getDate();
+        const dtA = new Date(Date.UTC(y, dateA.month - 1, Math.min(dateA.day, maxA), 12, 0, 0));
+        for (const yB of [y - 1, y, y + 1]) {
+          const maxB = new Date(yB, dateB.month, 0).getDate();
+          const dtB = new Date(Date.UTC(yB, dateB.month - 1, Math.min(dateB.day, maxB), 12, 0, 0));
+          const diff = Math.round(Math.abs(dtA - dtB) / 86400000);
+          if (diff < minCalendarDiff) minCalendarDiff = diff;
+        }
+      }
+      if (minCalendarDiff <= TOLERANCE_DAYS) {
+        return minCalendarDiff;
+      }
+
+      // 2. Verificar afinidad en la misma columna (1-4-7-10, 2-5-8-11, 3-6-9-12) dentro de ±10 días
+      const colA = getAffinityColumn(dateA.month);
+      const colB = getAffinityColumn(dateB.month);
+      if (colA !== colB) return null;
+
+      const directDiff = Math.abs(dateA.day - dateB.day);
+      const daysInMonthA = new Date(2023, dateA.month, 0).getDate();
+      const daysInMonthB = new Date(2023, dateB.month, 0).getDate();
+      const wrapDiff1 = Math.abs((daysInMonthA - dateA.day) + dateB.day);
+      const wrapDiff2 = Math.abs((daysInMonthB - dateB.day) + dateA.day);
+
+      const colDiff = Math.min(directDiff, wrapDiff1, wrapDiff2);
+      return colDiff <= TOLERANCE_DAYS ? colDiff : null;
+    }
+
+    /**
+     * Verifica si dos fechas son MAESTROS (diferencia de 6 meses ± 10 días)
+     */
+    function getMaestroDayDistance(dateA, dateB) {
+      if (!dateA || !dateB || !dateA.month || !dateB.month) return null;
+      // Sumamos 6 meses a dateA en ciclo de 12 meses
+      const oppositeMonth = ((dateA.month + 5) % 12) + 1;
+      const shiftedA = { year: 2023, month: oppositeMonth, day: dateA.day };
+      // Verificamos si dateB está en el mes opuesto (o en el borde del mes adyacente a ±10 días)
+      const dtShifted = new Date(Date.UTC(2023, shiftedA.month - 1, Math.min(shiftedA.day, new Date(2023, shiftedA.month, 0).getDate()), 12, 0, 0));
+
+      let minDiff = 999;
+      for (const y of [2022, 2023, 2024]) {
+        const maxD = new Date(y, dateB.month, 0).getDate();
+        const dtB = new Date(Date.UTC(y, dateB.month - 1, Math.min(dateB.day, maxD), 12, 0, 0));
+        const diff = Math.round(Math.abs(dtShifted - dtB) / 86400000);
+        if (diff < minDiff) minDiff = diff;
+      }
+      return minDiff <= TOLERANCE_DAYS ? minDiff : null;
+    }
+
+    // Normaliza texto para comparar nombres y profesiones (sin acentos, minúsculas)
+    function normalizeText(str) {
+      if (!str) return '';
+      return str
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+    }
+
+    function shareFirstName(nameA, nameB) {
+      const a = normalizeText(nameA).split(/\s+/)[0];
+      const b = normalizeText(nameB).split(/\s+/)[0];
+      return a && b && a.length > 1 && a === b;
+    }
+
+    function shareProfession(profA, profB) {
+      const a = normalizeText(profA);
+      const b = normalizeText(profB);
+      if (!a || !b || a.length < 3 || b.length < 3) return false;
+      return a === b || a.includes(b) || b.includes(a);
+    }
+
+    /* ==========================================================================
+       4. MOTOR DE ANÁLISIS ENTRE DOS PERSONAS (A = Sujeto base, B = Familiar/Par)
+       ========================================================================== */
+    function analyzePairRelation(subject, relative) {
+      const badges = [];
+
+      const subBirth = parseISODate(subject.birthDate);
+      const subConc = calculateConception(subBirth, subject.gestationDays || 3);
+
+      const relBirth = relative.birthNoYear
+        ? { year: null, month: Number(relative.birthMonth), day: Number(relative.birthDay) }
+        : parseISODate(relative.birthDate);
+      const relConc = calculateConception(relBirth, 3);
+      const relDeath = parseISODate(relative.deathDate);
+
+      // 1. DOBLE POR NACIMIENTO (Nacimiento A vs Nacimiento B en misma columna o cruce mes adyacente ±10 días)
+      const birthDist = getColumnDayDistance(subBirth, relBirth);
+      if (birthDist !== null && birthDist <= TOLERANCE_DAYS) {
+        const sameCol = getAffinityColumn(subBirth.month) === getAffinityColumn(relBirth.month);
+        badges.push({
+          type: 'DOBLE',
+          subtype: 'NACIMIENTO',
+          label: `Doble Nacimiento (${birthDist === 0 ? 'exacto' : '±' + birthDist + 'd'})`,
+          detail: `${sameCol ? 'Col. ' + getAffinityColumn(subBirth.month) : 'Cruce entre meses'} (${formatDateObj(subBirth)} ↔ ${formatDateObj(relBirth)})`,
+          colorClass: 'bg-emerald-100 text-emerald-800 border-emerald-300'
+        });
+      }
+
+      // 2. DOBLE POR CONCEPCIÓN (Concepción A [+3m] vs Nacimiento B, o Nacimiento A vs Concepción B [+3m])
+      const concToBirthDist = getColumnDayDistance(subConc, relBirth);
+      if (concToBirthDist !== null && concToBirthDist <= TOLERANCE_DAYS) {
+        badges.push({
+          type: 'DOBLE',
+          subtype: 'CONCEPCION',
+          label: `Doble Concepción (${concToBirthDist === 0 ? 'exacto' : '±' + concToBirthDist + 'd'})`,
+          detail: `Concepción ${subject.name.split(' ')[0]} (${formatDateObj(subConc)}) ↔ Nac. ${relative.name.split(' ')[0]} (${formatDateObj(relBirth)})`,
+          colorClass: 'bg-teal-100 text-teal-800 border-teal-300'
+        });
+      } else {
+        const birthToConcDist = getColumnDayDistance(subBirth, relConc);
+        if (birthToConcDist !== null && birthToConcDist <= TOLERANCE_DAYS) {
+          badges.push({
+            type: 'DOBLE',
+            subtype: 'CONCEPCION',
+            label: `Doble Concepción (${birthToConcDist === 0 ? 'exacto' : '±' + birthToConcDist + 'd'})`,
+            detail: `Nac. ${subject.name.split(' ')[0]} (${formatDateObj(subBirth)}) ↔ Concepción ${relative.name.split(' ')[0]} (${formatDateObj(relConc)})`,
+            colorClass: 'bg-teal-100 text-teal-800 border-teal-300'
+          });
+        }
+      }
+
+      // 3. MAESTRO (6 meses de diferencia ±10 días)
+      const maestroDist = getMaestroDayDistance(subBirth, relBirth);
+      if (maestroDist !== null) {
+        badges.push({
+          type: 'MAESTRO',
+          subtype: 'MAESTRO',
+          label: `Maestro (${maestroDist === 0 ? '6m exacto' : '6m ±' + maestroDist + 'd'})`,
+          detail: `Complementario a 6 meses (${formatDateObj(subBirth)} ↔ ${formatDateObj(relBirth)})`,
+          colorClass: 'bg-sky-100 text-sky-800 border-sky-300'
+        });
+      }
+
+      // 4. HEREDERO UNIVERSAL vs YACENTE / FANTASMA
+      // Regla definida:
+      // - Heredero Universal: El sujeto YA estaba concebido (o nacido) cuando falleció el familiar,
+      //   y la fecha de fallecimiento del familiar cae en la misma columna y dentro de ±10 días
+      //   respecto al nacimiento o concepción del sujeto.
+      // - Yacente: El familiar falleció ANTES de la concepción del sujeto, en misma columna y ±10 días.
+      if (relDeath) {
+        const deathVsBirth = getColumnDayDistance(subBirth, relDeath);
+        const deathVsConc = getColumnDayDistance(subConc, relDeath);
+
+        const matchBirth = deathVsBirth !== null && deathVsBirth <= TOLERANCE_DAYS;
+        const matchConc = deathVsConc !== null && deathVsConc <= TOLERANCE_DAYS;
+
+        if (matchBirth || matchConc) {
+          // Determinar cronología: ¿falleció antes o después de la concepción del sujeto?
+          let diedBeforeConception = Boolean(relative.diedBeforeConception);
+
+          if (subConc && subConc.year && relDeath.year) {
+            const dtSubConc = toUTCDate(subConc);
+            const dtRelDeath = toUTCDate(relDeath);
+            diedBeforeConception = dtRelDeath < dtSubConc;
+          }
+
+          const diffUsed = matchBirth ? deathVsBirth : deathVsConc;
+          const refLabel = matchBirth
+            ? `Nac. (${formatDateObj(subBirth)})`
+            : `Conc. (${formatDateObj(subConc)})`;
+
+          if (!diedBeforeConception) {
+            badges.push({
+              type: 'YACENTE_HEREDERO',
+              subtype: 'HEREDERO',
+              label: `Heredero Universal (${diffUsed === 0 ? 'exacto' : '±' + diffUsed + 'd'})`,
+              detail: `Concebido antes del deceso (${formatDateObj(relDeath)}) · Coincide con ${refLabel}`,
+              colorClass: 'bg-amber-100 text-amber-900 border-amber-300'
+            });
+          } else {
+            badges.push({
+              type: 'YACENTE_HEREDERO',
+              subtype: 'YACENTE',
+              label: `Yacente (${diffUsed === 0 ? 'exacto' : '±' + diffUsed + 'd'})`,
+              detail: `Fallecido antes de concepción (${formatDateObj(relDeath)}) · Coincide con ${refLabel}`,
+              colorClass: 'bg-purple-100 text-purple-800 border-purple-300'
+            });
+          }
+        }
+      }
+
+      // 5. DOBLE POR NOMBRE
+      if (relative.manualName || shareFirstName(subject.name, relative.name)) {
+        badges.push({
+          type: 'LEALTAD',
+          subtype: 'NOMBRE',
+          label: 'Doble por Nombre',
+          detail: `Comparten nombre o marca simbólica de nombre`,
+          colorClass: 'bg-indigo-100 text-indigo-800 border-indigo-300'
+        });
+      }
+
+      // 6. DOBLE POR PROFESIÓN
+      if (relative.manualProf || shareProfession(subject.profession, relative.profession)) {
+        badges.push({
+          type: 'LEALTAD',
+          subtype: 'PROFESION',
+          label: 'Doble por Profesión',
+          detail: `Oficio compartido (${relative.profession || subject.profession || 'marcado'})`,
+          colorClass: 'bg-orange-100 text-orange-800 border-orange-300'
+        });
+      }
+
+      // 7. LEALTAD / PATRÓN REPETIDO (Eventos compartidos o marcado manual)
+      const subEvents = (subject.events || []).map(e => normalizeText(e));
+      const relEvents = (relative.events || []);
+      const sharedEvents = relEvents.filter(ev => subEvents.includes(normalizeText(ev)));
+
+      if (relative.manualLoyalty || sharedEvents.length > 0) {
+        const evText = sharedEvents.length > 0 ? sharedEvents.join(', ') : 'Lealtad directa marcada';
+        badges.push({
+          type: 'LEALTAD',
+          subtype: 'PATRON',
+          label: sharedEvents.length > 0 ? `Lealtad: ${sharedEvents[0]}${sharedEvents.length > 1 ? ' +' + (sharedEvents.length - 1) : ''}` : 'Lealtad / Patrón',
+          detail: `Patrón compartido: ${evText}`,
+          colorClass: 'bg-rose-100 text-rose-800 border-rose-300'
+        });
+      }
+
+      return badges;
+    }
+
+    /* ==========================================================================
+       5. DATOS DE EJEMPLO INICIAL Y PERSISTENCIA EN LOCALSTORAGE
+       ========================================================================== */
+    function createDemoCase() {
+      return {
+        id: 'demo-sofia-01',
+        consultant: {
+          name: 'Sofía Hernández',
+          birthDate: '1988-04-14', // Columna 1 (Abril) -> Concepción (+3m): 14 Jul 1987 (Columna 1)
+          gestationDays: 3,
+          profession: 'Enfermera',
+          reason: 'Dificultad para sostener vínculos de pareja y sensación de cargar responsabilidades de toda la familia.',
+          events: ['Divorcio / Separación', 'Aborto / Pérdida']
+        },
+        members: [
+          {
+            id: 'm-1',
+            name: 'Elena Morales',
+            relation: 'Abuela Materna',
+            branch: 'Materna',
+            birthNoYear: false,
+            birthDate: '1932-07-18', // Columna 1 (18 Jul) -> Doble nacimiento (±4d) y doble concepción exacto con Sofía
+            deathDate: '1995-10-12', // Columna 1 (12 Oct, ±2d de 14 Abr) y falleció DESPUÉS de concepción de Sofía -> HEREDERA UNIVERSAL
+            diedBeforeConception: false,
+            profession: 'Partera / Enfermera',
+            manualName: false,
+            manualProf: false,
+            manualLoyalty: false,
+            events: ['Muerte en parto', 'Divorcio / Separación'],
+            notes: 'Crió sola a sus 5 hijos tras separarse. Sofía lleva su oficio.'
+          },
+          {
+            id: 'm-2',
+            name: 'Julián Morales',
+            relation: 'Tío/a',
+            branch: 'Materna',
+            birthNoYear: false,
+            birthDate: '1958-02-10',
+            deathDate: '1985-01-16', // Columna 1 (16 Ene, ±2d de 14 Abr) y falleció ANTES de concepción de Sofía -> YACENTE
+            diedBeforeConception: true,
+            profession: 'Mecánico',
+            manualName: false,
+            manualProf: false,
+            manualLoyalty: false,
+            events: ['Accidente grave'],
+            notes: 'Tío materno fallecido joven en accidente antes de que Sofía fuera concebida.'
+          },
+          {
+            id: 'm-3',
+            name: 'Roberto Hernández',
+            relation: 'Padre',
+            branch: 'Paterna',
+            birthNoYear: false,
+            birthDate: '1960-10-15', // Mes opuesto a Abril (6 meses) -> MAESTRO de Sofía
+            deathDate: '',
+            diedBeforeConception: false,
+            profession: 'Contador',
+            manualName: false,
+            manualProf: false,
+            manualLoyalty: false,
+            events: ['Divorcio / Separación', 'Ruina / Quiebra'],
+            notes: 'Complementario a 6 meses con Sofía (Maestro).'
+          },
+          {
+            id: 'm-4',
+            name: 'Laura Méndez',
+            relation: 'Madre',
+            branch: 'Materna',
+            birthNoYear: false,
+            birthDate: '1962-04-20', // Columna 1 (20 Abr, ±6d de 14 Abr) -> DOBLE NACIMIENTO
+            deathDate: '',
+            diedBeforeConception: false,
+            profession: 'Comerciante',
+            manualName: false,
+            manualProf: false,
+            manualLoyalty: false,
+            events: ['Divorcio / Separación', 'Aborto / Pérdida'],
+            notes: 'Tuvo una pérdida previa al nacimiento de Sofía.'
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.cases) && parsed.cases.length > 0) {
+            appState.cases = parsed.cases;
+            appState.activeCaseId = parsed.activeCaseId || parsed.cases[0].id;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Error leyendo localStorage:', e);
+      }
+      const demo = createDemoCase();
+      appState.cases = [demo];
+      appState.activeCaseId = demo.id;
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          cases: appState.cases,
+          activeCaseId: appState.activeCaseId
+        }));
+      } catch (e) {
+        showToast('Error al guardar en memoria del dispositivo', 'error');
+      }
+    }
+
+    function getActiveCase() {
+      return appState.cases.find(c => c.id === appState.activeCaseId) || appState.cases[0];
+    }
+
+    /* ==========================================================================
+       6. RENDERIZADO DE UI Y PESTAÑAS
+       ========================================================================== */
+    function renderAll() {
+      renderCaseSelector();
+      renderConsultantTab();
+      renderCrossesTab();
+      renderPatternsTab();
+    }
+
+    function renderCaseSelector() {
+      const sel = document.getElementById('caseSelector');
+      sel.innerHTML = appState.cases.map(c =>
+        `<option value="${c.id}" ${c.id === appState.activeCaseId ? 'selected' : ''}>${escapeHTML(c.consultant.name)}</option>`
+      ).join('');
+    }
+
+    document.getElementById('caseSelector').addEventListener('change', function (e) {
+      appState.activeCaseId = e.target.value;
+      saveState();
+      renderAll();
+    });
+
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      ['consultante', 'cruces', 'patrones'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const navBtn = document.getElementById(`nav-${t}`);
+        const pill = navBtn.querySelector('.nav-pill');
+
+        if (t === tabName) {
+          sec.classList.remove('hidden');
+          navBtn.classList.remove('text-tierra-500', 'font-medium');
+          navBtn.classList.add('text-salvia-600', 'font-semibold');
+          pill.classList.add('bg-salvia-100');
+        } else {
+          sec.classList.add('hidden');
+          navBtn.classList.add('text-tierra-500', 'font-medium');
+          navBtn.classList.remove('text-salvia-600', 'font-semibold');
+          pill.classList.remove('bg-salvia-100');
+        }
+      });
+    }
+
+    function renderConsultantTab() {
+      const activeCase = getActiveCase();
+      if (!activeCase) return;
+      const c = activeCase.consultant;
+
+      document.getElementById('consultantDisplayName').textContent = c.name;
+
+      const birthObj = parseISODate(c.birthDate);
+      const concObj = calculateConception(birthObj, c.gestationDays || 3);
+      const col = getAffinityColumn(birthObj ? birthObj.month : null);
+      const colInfo = getColumnLabel(col);
+
+      document.getElementById('consultantBirthDisplay').textContent = formatDateObj(birthObj);
+      document.getElementById('consultantAgeDisplay').textContent = calculateAgeText(birthObj) || 'Fecha registrada';
+      document.getElementById('consultantConceptionDisplay').textContent = formatDateObj(concObj);
+      document.getElementById('consultantGestationNote').textContent = `+${(c.gestationDays === 2 || c.gestationDays === 4) ? 4 : 3} meses del nac.`;
+      document.getElementById('consultantColumnDisplay').textContent = colInfo.title;
+      document.getElementById('consultantColumnMonths').textContent = colInfo.months;
+
+      // Detalles adicionales del consultante
+      let detailsHTML = '';
+      if (c.profession) {
+        detailsHTML += `<p><span class="font-semibold text-tierra-700">Profesión/Oficio:</span> ${escapeHTML(c.profession)}</p>`;
+      }
+      if (c.reason) {
+        detailsHTML += `<p class="bg-salvia-50/70 p-2.5 rounded-xl border border-salvia-100 text-salvia-800"><span class="font-semibold text-salvia-700">Motivo de consulta:</span> ${escapeHTML(c.reason)}</p>`;
+      }
+      if (c.events && c.events.length > 0) {
+        detailsHTML += `<div class="flex flex-wrap gap-1 pt-0.5">` +
+          c.events.map(ev => `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-tierra-100 text-tierra-700 border border-tierra-200"># ${escapeHTML(ev)}</span>`).join('') +
+          `</div>`;
+      }
+      document.getElementById('consultantDetailsBox').innerHTML = detailsHTML;
+
+      // Analizar cada familiar respecto al consultante
+      let countDobles = 0, countYacentes = 0, countHerederos = 0, countMaestros = 0;
+
+      const analyzedMembers = activeCase.members.map(m => {
+        const badges = analyzePairRelation(c, m);
+        badges.forEach(b => {
+          if (b.type === 'DOBLE') countDobles++;
+          if (b.subtype === 'YACENTE') countYacentes++;
+          if (b.subtype === 'HEREDERO') countHerederos++;
+          if (b.type === 'MAESTRO') countMaestros++;
+        });
+        return { member: m, badges };
+      });
+
+      document.getElementById('statDobles').textContent = countDobles;
+      document.getElementById('statYacentes').textContent = countYacentes;
+      document.getElementById('statHerederos').textContent = countHerederos;
+      document.getElementById('statMaestros').textContent = countMaestros;
+      document.getElementById('familyCount').textContent = activeCase.members.length;
+
+      // Aplicar filtro activo
+      const filtered = analyzedMembers.filter(({ member, badges }) => {
+        if (appState.familyFilter === 'ALL') return true;
+        if (appState.familyFilter === 'AFFINE') return badges.length > 0;
+        return member.branch === appState.familyFilter;
+      });
+
+      const listContainer = document.getElementById('familyListContainer');
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-dashed border-tierra-300 space-y-2">
+            <p class="text-sm font-semibold text-salvia-800">No hay integrantes en esta vista</p>
+            <p class="text-xs text-tierra-700">Agrega familiares con el botón superior para analizar sus afinidades automáticamente.</p>
+          </div>`;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(({ member, badges }) => {
+        const mBirth = member.birthNoYear
+          ? { year: null, month: Number(member.birthMonth), day: Number(member.birthDay) }
+          : parseISODate(member.birthDate);
+        const mDeath = parseISODate(member.deathDate);
+        const mCol = getAffinityColumn(mBirth ? mBirth.month : null);
+
+        const badgesHTML = badges.length > 0
+          ? `<div class="flex flex-wrap gap-1.5 pt-1">` +
+              badges.map(b => `<span title="${escapeHTML(b.detail)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${b.colorClass}">${escapeHTML(b.label)}</span>`).join('') +
+            `</div>`
+          : `<p class="text-[11px] text-tierra-500 italic pt-0.5">Sin afinidad directa en rango ±10 días con el consultante</p>`;
+
+        const detailsList = badges.map(b => `<li class="text-[11px] text-salvia-700">• ${escapeHTML(b.detail)}</li>`).join('');
+
+        return `
+          <article class="bg-white rounded-2xl p-4 border ${badges.length > 0 ? 'border-salvia-300 shadow-sm' : 'border-tierra-200'} space-y-2.5 animate-card">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-tierra-100 text-tierra-700">${escapeHTML(member.relation)}</span>
+                  <span class="text-[11px] text-tierra-500">· Rama ${escapeHTML(member.branch || 'Materna')}</span>
+                  ${mCol ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-salvia-50 text-salvia-700 border border-salvia-200">Col. ${mCol}</span>` : ''}
+                </div>
+                <h4 class="font-bold text-salvia-800 text-base mt-1 truncate">${escapeHTML(member.name)}</h4>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openMemberModal('${member.id}')" class="p-2 rounded-xl bg-tierra-50 hover:bg-tierra-100 text-salvia-700 border border-tierra-200 active:scale-95 transition" title="Editar familiar">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+                <button onclick="confirmDeleteMember('${member.id}')" class="p-2 rounded-xl bg-tierra-50 hover:bg-rose-50 text-rose-600 border border-tierra-200 active:scale-95 transition" title="Eliminar familiar">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Fechas y profesión del familiar -->
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-salvia-800 bg-tierra-50/70 px-3 py-2 rounded-xl">
+              <span><strong>Nac:</strong> ${formatDateObj(mBirth)}</span>
+              ${mDeath ? `<span><strong>Fall:</strong> ${formatDateObj(mDeath)} <span class="text-tierra-500">(${calculateAgeText(mBirth, mDeath)})</span></span>` : ''}
+              ${member.profession ? `<span><strong>Oficio:</strong> ${escapeHTML(member.profession)}</span>` : ''}
+            </div>
+
+            <!-- Insignias de afinidad calculadas -->
+            ${badgesHTML}
+
+            ${detailsList ? `<ul class="bg-salvia-50/50 rounded-xl px-3 py-2 space-y-0.5 border border-salvia-100">${detailsList}</ul>` : ''}
+
+            <!-- Eventos y notas -->
+            ${(member.events && member.events.length > 0) ? `
+              <div class="flex flex-wrap gap-1">
+                ${member.events.map(ev => `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-tierra-100 text-tierra-700"># ${escapeHTML(ev)}</span>`).join('')}
+              </div>` : ''}
+            ${member.notes ? `<p class="text-xs text-tierra-700 italic">“${escapeHTML(member.notes)}”</p>` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function setFamilyFilter(filterKey) {
+      appState.familyFilter = filterKey;
+      document.querySelectorAll('.fam-filter-btn').forEach(btn => {
+        if (btn.dataset.famFilter === filterKey) {
+          btn.className = 'fam-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-salvia-600 text-white shrink-0 transition';
+        } else {
+          btn.className = 'fam-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-salvia-700 border border-tierra-200 shrink-0 transition';
+        }
+      });
+      renderConsultantTab();
+    }
+
+    /* ==========================================================================
+       7. PESTAÑA 2: CRUCES ENTRE TODOS LOS MIEMBROS DEL CLAN
+       ========================================================================== */
+    function renderCrossesTab() {
+      const activeCase = getActiveCase();
+      if (!activeCase) return;
+
+      // Construir lista unificada de nodos (Consultante + Familiares)
+      const nodes = [
+        {
+          id: 'CONSULTANT',
+          name: activeCase.consultant.name,
+          relation: 'Consultante',
+          birthDate: activeCase.consultant.birthDate,
+          gestationDays: activeCase.consultant.gestationDays || 3,
+          deathDate: '',
+          profession: activeCase.consultant.profession,
+          events: activeCase.consultant.events || []
+        },
+        ...activeCase.members
+      ];
+
+      // Actualizar selector de miembro en filtro
+      const memberSelect = document.getElementById('crossMemberFilter');
+      const prevVal = memberSelect.value;
+      memberSelect.innerHTML = `<option value="ALL">Todo el árbol (todos contra todos)</option>` +
+        nodes.map(n => `<option value="${n.id}">${escapeHTML(n.name)} (${escapeHTML(n.relation)})</option>`).join('');
+      if ([...memberSelect.options].some(o => o.value === prevVal)) {
+        memberSelect.value = prevVal;
+      }
+
+      const selectedMemberId = memberSelect.value;
+      const selectedType = document.getElementById('crossTypeFilter').value;
+
+      // Calcular todos los pares únicos (i < j)
+      const pairs = [];
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i];
+          const b = nodes[j];
+
+          if (selectedMemberId !== 'ALL' && a.id !== selectedMemberId && b.id !== selectedMemberId) {
+            continue;
+          }
+
+          // Analizamos en ambos sentidos para no perder relaciones asimétricas (ej. fallecimiento de B vs nacimiento de A, o viceversa)
+          const badgesAB = analyzePairRelation(a, b);
+          const badgesBA = analyzePairRelation(b, a);
+
+          // Fusionar badges evitando duplicados exactos
+          const combined = [...badgesAB];
+          badgesBA.forEach(bb => {
+            const exists = combined.some(existing => existing.label === bb.label && existing.subtype === bb.subtype);
+            if (!exists) combined.push(bb);
+          });
+
+          const filteredBadges = selectedType === 'ALL'
+            ? combined
+            : combined.filter(bg => bg.type === selectedType);
+
+          if (filteredBadges.length > 0) {
+            pairs.push({ nodeA: a, nodeB: b, badges: filteredBadges });
+          }
+        }
+      }
+
+      document.getElementById('crossesSummaryBanner').textContent =
+        `${pairs.length} ${pairs.length === 1 ? 'vínculo transgeneracional encontrado' : 'vínculos transgeneracionales encontrados'}`;
+
+      const container = document.getElementById('crossesListContainer');
+      if (pairs.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-dashed border-tierra-300">
+            <p class="text-sm font-semibold text-salvia-800">Sin cruces para este filtro</p>
+            <p class="text-xs text-tierra-700 mt-1">Prueba seleccionando "Todo el árbol" o agrega más familiares con sus fechas.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = pairs.map(({ nodeA, nodeB, badges }) => `
+        <div class="bg-white rounded-2xl p-4 border border-tierra-200 shadow-xs space-y-2.5 animate-card">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="flex-1 min-w-0 bg-salvia-50 px-2.5 py-1.5 rounded-xl border border-salvia-100">
+              <p class="font-bold text-salvia-800 truncate">${escapeHTML(nodeA.name)}</p>
+              <p class="text-[10px] text-salvia-600">${escapeHTML(nodeA.relation)}</p>
+            </div>
+            <div class="px-1.5 text-dorado-600 font-bold shrink-0">↔</div>
+            <div class="flex-1 min-w-0 bg-tierra-50 px-2.5 py-1.5 rounded-xl border border-tierra-200 text-right">
+              <p class="font-bold text-salvia-800 truncate">${escapeHTML(nodeB.name)}</p>
+              <p class="text-[10px] text-tierra-700">${escapeHTML(nodeB.relation)}</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            ${badges.map(b => `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${b.colorClass}">${escapeHTML(b.label)}</span>`).join('')}
+          </div>
+
+          <ul class="space-y-0.5 text-[11px] text-salvia-700">
+            ${badges.map(b => `<li>• ${escapeHTML(b.detail)}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    /* ==========================================================================
+       8. PESTAÑA 3: PATRONES REPETITIVOS Y MAPA DE COLUMNAS
+       ========================================================================== */
+    function renderPatternsTab() {
+      const activeCase = getActiveCase();
+      if (!activeCase) return;
+
+      const allPeople = [
+        {
+          name: activeCase.consultant.name,
+          relation: 'Consultante',
+          birthObj: parseISODate(activeCase.consultant.birthDate),
+          deathObj: null,
+          events: activeCase.consultant.events || []
+        },
+        ...activeCase.members.map(m => ({
+          name: m.name,
+          relation: m.relation,
+          birthObj: m.birthNoYear
+            ? { year: null, month: Number(m.birthMonth), day: Number(m.birthDay) }
+            : parseISODate(m.birthDate),
+          deathObj: parseISODate(m.deathDate),
+          events: m.events || []
+        }))
+      ];
+
+      // 1. Agrupar eventos/patrones por frecuencia
+      const eventMap = {};
+      allPeople.forEach(p => {
+        (p.events || []).forEach(ev => {
+          const key = ev.trim();
+          if (!key) return;
+          if (!eventMap[key]) eventMap[key] = [];
+          eventMap[key].push(`${p.name} (${p.relation})`);
+        });
+      });
+
+      const sortedEvents = Object.entries(eventMap).sort((a, b) => b[1].length - a[1].length);
+      const patternsContainer = document.getElementById('patternsContainer');
+
+      if (sortedEvents.length === 0) {
+        patternsContainer.innerHTML = `<p class="text-xs text-tierra-700 italic">Aún no se han registrado eventos o programas en este expediente.</p>`;
+      } else {
+        patternsContainer.innerHTML = sortedEvents.map(([evName, carriers]) => {
+          const isRepeated = carriers.length > 1;
+          return `
+            <div class="p-3 rounded-xl border ${isRepeated ? 'bg-rose-50/60 border-rose-200' : 'bg-tierra-50 border-tierra-200'} flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-xs text-salvia-800">${escapeHTML(evName)}</span>
+                  ${isRepeated ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">Patrón Repetido (${carriers.length})</span>` : ''}
+                </div>
+                <p class="text-[11px] text-tierra-700 mt-1">${carriers.map(escapeHTML).join(' · ')}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Mapa por Columnas de Afinidad (1, 2, 3)
+      const cols = { 1: [], 2: [], 3: [] };
+      allPeople.forEach(p => {
+        if (p.birthObj && p.birthObj.month) {
+          const c = getAffinityColumn(p.birthObj.month);
+          if (c) cols[c].push({ who: p.name, rel: p.relation, date: formatDateObj(p.birthObj), kind: 'Nac.' });
+        }
+        if (p.deathObj && p.deathObj.month) {
+          const c = getAffinityColumn(p.deathObj.month);
+          if (c) cols[c].push({ who: p.name, rel: p.relation, date: formatDateObj(p.deathObj), kind: 'Fall.' });
+        }
+      });
+
+      const colContainer = document.getElementById('columnsMapContainer');
+      colContainer.innerHTML = [1, 2, 3].map(num => {
+        const info = getColumnLabel(num);
+        const items = cols[num];
+        return `
+          <div class="rounded-2xl border border-tierra-200 bg-tierra-50/60 p-3 space-y-2">
+            <div class="border-b border-tierra-200 pb-1.5">
+              <p class="font-bold text-xs text-salvia-800">${info.title}</p>
+              <p class="text-[10px] font-semibold text-salvia-600">${info.months}</p>
+            </div>
+            ${items.length === 0
+              ? `<p class="text-[11px] text-tierra-500 italic">Sin fechas en esta columna</p>`
+              : `<ul class="space-y-1.5">
+                  ${items.map(it => `
+                    <li class="bg-white px-2.5 py-1.5 rounded-xl border border-tierra-200/80 text-[11px] flex items-center justify-between gap-1">
+                      <span class="truncate font-medium text-salvia-800">${escapeHTML(it.who)} <span class="text-tierra-500">(${escapeHTML(it.rel)})</span></span>
+                      <span class="shrink-0 font-bold ${it.kind === 'Fall.' ? 'text-purple-700' : 'text-salvia-700'}">${it.kind} ${it.date}</span>
+                    </li>
+                  `).join('')}
+                </ul>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       9. MODALES Y FORMULARIOS (CONSULTANTE Y FAMILIARES)
+       ========================================================================== */
+    function renderEventChipsSelector(containerId, selectedEvents = []) {
+      const normalizedSelected = selectedEvents.map(e => normalizeText(e));
+      const container = document.getElementById(containerId);
+      container.innerHTML = PRESET_EVENTS.map(ev => {
+        const active = normalizedSelected.includes(normalizeText(ev));
+        return `
+          <button type="button" onclick="toggleChipSelection(this)" data-event="${escapeHTML(ev)}"
+            class="px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
+              active
+                ? 'bg-salvia-600 text-white border-salvia-600'
+                : 'bg-tierra-50 text-tierra-700 border-tierra-200 hover:bg-tierra-100'
+            }">
+            ${active ? '✓ ' : '+ '}${escapeHTML(ev)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleChipSelection(btn) {
+      const isSelected = btn.classList.contains('bg-salvia-600');
+      const label = btn.dataset.event;
+      if (isSelected) {
+        btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium border transition bg-tierra-50 text-tierra-700 border-tierra-200 hover:bg-tierra-100';
+        btn.textContent = `+ ${label}`;
+      } else {
+        btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium border transition bg-salvia-600 text-white border-salvia-600';
+        btn.textContent = `✓ ${label}`;
+      }
+    }
+
+    function collectEventsFromForm(containerId, customInputId) {
+      const selected = [];
+      document.querySelectorAll(`#${containerId} button.bg-salvia-600`).forEach(btn => {
+        selected.push(btn.dataset.event);
+      });
+      const customRaw = document.getElementById(customInputId).value || '';
+      customRaw.split(',').forEach(part => {
+        const clean = part.trim();
+        if (clean && !selected.some(s => normalizeText(s) === normalizeText(clean))) {
+          selected.push(clean);
+        }
+      });
+      return selected;
+    }
+
+    // --- Modal Consultante ---
+    function openEditConsultantModal() {
+      const activeCase = getActiveCase();
+      const c = activeCase.consultant;
+      document.getElementById('cFormMode').value = 'edit';
+      document.getElementById('consultantModalTitle').textContent = 'Editar Consultante';
+      document.getElementById('cName').value = c.name || '';
+      document.getElementById('cBirthDate').value = c.birthDate || '';
+      document.getElementById('cGestationDays').value = String((c.gestationDays === 2 || c.gestationDays === 4) ? 2 : 3);
+      document.getElementById('cProfession').value = c.profession || '';
+      document.getElementById('cReason').value = c.reason || '';
+
+      const presetNorm = PRESET_EVENTS.map(normalizeText);
+      const customOnly = (c.events || []).filter(e => !presetNorm.includes(normalizeText(e)));
+      renderEventChipsSelector('cEventChips', c.events || []);
+      document.getElementById('cCustomEvents').value = customOnly.join(', ');
+
+      openModal('consultantModal');
+    }
+
+    function openNewCaseModal() {
+      document.getElementById('cFormMode').value = 'new';
+      document.getElementById('consultantModalTitle').textContent = 'Nuevo Expediente de Consultante';
+      document.getElementById('cName').value = '';
+      document.getElementById('cBirthDate').value = '';
+      document.getElementById('cGestationDays').value = '3';
+      document.getElementById('cProfession').value = '';
+      document.getElementById('cReason').value = '';
+      renderEventChipsSelector('cEventChips', []);
+      document.getElementById('cCustomEvents').value = '';
+
+      openModal('consultantModal');
+    }
+
+    function saveConsultantForm(e) {
+      e.preventDefault();
+      const mode = document.getElementById('cFormMode').value;
+      const consultantData = {
+        name: document.getElementById('cName').value.trim(),
+        birthDate: document.getElementById('cBirthDate').value,
+        gestationDays: Number(document.getElementById('cGestationDays').value || 3),
+        profession: document.getElementById('cProfession').value.trim(),
+        reason: document.getElementById('cReason').value.trim(),
+        events: collectEventsFromForm('cEventChips', 'cCustomEvents')
+      };
+
+      if (mode === 'new') {
+        const newCase = {
+          id: 'case-' + Date.now(),
+          consultant: consultantData,
+          members: []
+        };
+        appState.cases.unshift(newCase);
+        appState.activeCaseId = newCase.id;
+        showToast('Nuevo expediente creado');
+      } else {
+        const activeCase = getActiveCase();
+        activeCase.consultant = consultantData;
+        showToast('Ficha del consultante actualizada');
+      }
+
+      saveState();
+      closeModal('consultantModal');
+      renderAll();
+    }
+
+    // --- Modal Familiar ---
+    function populateDayOptions() {
+      const daySel = document.getElementById('mBirthDay');
+      if (daySel.options.length > 1) return;
+      for (let d = 1; d <= 31; d++) {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        daySel.appendChild(opt);
+      }
+    }
+
+    function toggleBirthInputMode() {
+      const noYear = document.getElementById('mBirthNoYear').checked;
+      document.getElementById('mBirthFullWrap').classList.toggle('hidden', noYear);
+      document.getElementById('mBirthPartialWrap').classList.toggle('hidden', !noYear);
+    }
+
+    function autoSuggestBranch() {
+      const rel = document.getElementById('mRelation').value;
+      let branch = 'Materna';
+      if (rel.includes('Paterna') || rel.includes('Paterno') || rel === 'Padre') branch = 'Paterna';
+      if (rel === 'Hijo/a' || rel === 'Pareja / Ex' || rel === 'Hermano/a') branch = 'Propia/Descendencia';
+      const radio = document.querySelector(`input[name="mBranch"][value="${branch}"]`);
+      if (radio) radio.checked = true;
+    }
+
+    function openMemberModal(memberId = null) {
+      populateDayOptions();
+      const activeCase = getActiveCase();
+      const existing = memberId ? activeCase.members.find(m => m.id === memberId) : null;
+
+      document.getElementById('memberModalTitle').textContent = existing ? 'Editar Miembro del Clan' : 'Agregar Miembro del Clan';
+      document.getElementById('mId').value = existing ? existing.id : '';
+      document.getElementById('mName').value = existing ? existing.name : '';
+      document.getElementById('mRelation').value = existing ? existing.relation : 'Madre';
+
+      const branchVal = existing ? (existing.branch || 'Materna') : 'Materna';
+      const radio = document.querySelector(`input[name="mBranch"][value="${branchVal}"]`);
+      if (radio) radio.checked = true;
+
+      document.getElementById('mBirthNoYear').checked = existing ? Boolean(existing.birthNoYear) : false;
+      toggleBirthInputMode();
+      document.getElementById('mBirthDate').value = existing && !existing.birthNoYear ? (existing.birthDate || '') : '';
+      document.getElementById('mBirthDay').value = existing && existing.birthNoYear ? (existing.birthDay || '') : '';
+      document.getElementById('mBirthMonth').value = existing && existing.birthNoYear ? (existing.birthMonth || '') : '';
+
+      document.getElementById('mDeathDate').value = existing ? (existing.deathDate || '') : '';
+      document.getElementById('mDiedBeforeConception').checked = existing ? Boolean(existing.diedBeforeConception) : false;
+      document.getElementById('mProfession').value = existing ? (existing.profession || '') : '';
+
+      document.getElementById('mManualName').checked = existing ? Boolean(existing.manualName) : false;
+      document.getElementById('mManualProf').checked = existing ? Boolean(existing.manualProf) : false;
+      document.getElementById('mManualLoyalty').checked = existing ? Boolean(existing.manualLoyalty) : false;
+
+      const presetNorm = PRESET_EVENTS.map(normalizeText);
+      const customOnly = existing ? (existing.events || []).filter(e => !presetNorm.includes(normalizeText(e))) : [];
+      renderEventChipsSelector('mEventChips', existing ? (existing.events || []) : []);
+      document.getElementById('mCustomEvents').value = customOnly.join(', ');
+      document.getElementById('mNotes').value = existing ? (existing.notes || '') : '';
+
+      openModal('memberModal');
+    }
+
+    function saveMemberForm(e) {
+      e.preventDefault();
+      const activeCase = getActiveCase();
+      const id = document.getElementById('mId').value;
+      const noYear = document.getElementById('mBirthNoYear').checked;
+      const branchRadio = document.querySelector('input[name="mBranch"]:checked');
+
+      const memberObj = {
+        id: id || ('mem-' + Date.now()),
+        name: document.getElementById('mName').value.trim(),
+        relation: document.getElementById('mRelation').value,
+        branch: branchRadio ? branchRadio.value : 'Materna',
+        birthNoYear: noYear,
+        birthDate: noYear ? '' : document.getElementById('mBirthDate').value,
+        birthDay: noYear ? document.getElementById('mBirthDay').value : '',
+        birthMonth: noYear ? document.getElementById('mBirthMonth').value : '',
+        deathDate: document.getElementById('mDeathDate').value,
+        diedBeforeConception: document.getElementById('mDiedBeforeConception').checked,
+        profession: document.getElementById('mProfession').value.trim(),
+        manualName: document.getElementById('mManualName').checked,
+        manualProf: document.getElementById('mManualProf').checked,
+        manualLoyalty: document.getElementById('mManualLoyalty').checked,
+        events: collectEventsFromForm('mEventChips', 'mCustomEvents'),
+        notes: document.getElementById('mNotes').value.trim()
+      };
+
+      if (id) {
+        const idx = activeCase.members.findIndex(m => m.id === id);
+        if (idx !== -1) activeCase.members[idx] = memberObj;
+        showToast('Familiar actualizado y árbol recalculado');
+      } else {
+        activeCase.members.push(memberObj);
+        showToast('Familiar agregado y analizado');
+      }
+
+      saveState();
+      closeModal('memberModal');
+      renderAll();
+    }
+
+    /* ==========================================================================
+       10. ELIMINACIÓN CON CONFIRMACIÓN SEGURA Y RESPALDOS
+       ========================================================================== */
+    function confirmDeleteMember(memberId) {
+      const activeCase = getActiveCase();
+      const mem = activeCase.members.find(m => m.id === memberId);
+      if (!mem) return;
+
+      document.getElementById('confirmTitle').textContent = 'Eliminar familiar';
+      document.getElementById('confirmMessage').textContent = `¿Deseas eliminar a ${mem.name} (${mem.relation}) del árbol de ${activeCase.consultant.name}?`;
+      const btn = document.getElementById('confirmActionBtn');
+      btn.onclick = () => {
+        activeCase.members = activeCase.members.filter(m => m.id !== memberId);
+        saveState();
+        closeModal('confirmModal');
+        renderAll();
+        showToast('Integrante eliminado');
+      };
+      openModal('confirmModal');
+    }
+
+    function confirmDeleteCurrentCase() {
+      const activeCase = getActiveCase();
+      if (appState.cases.length <= 1) {
+        showToast('Debe existir al menos un expediente activo', 'error');
+        return;
+      }
+      document.getElementById('confirmTitle').textContent = 'Eliminar expediente';
+      document.getElementById('confirmMessage').textContent = `¿Eliminar por completo el expediente de ${activeCase.consultant.name} y todos sus familiares?`;
+      const btn = document.getElementById('confirmActionBtn');
+      btn.onclick = () => {
+        appState.cases = appState.cases.filter(c => c.id !== activeCase.id);
+        appState.activeCaseId = appState.cases[0].id;
+        saveState();
+        closeModal('confirmModal');
+        renderAll();
+        showToast('Expediente eliminado');
+      };
+      openModal('confirmModal');
+    }
+
+    function openBackupModal() {
+      openModal('backupModal');
+    }
+
+    function exportAllCasesJSON() {
+      const dataStr = JSON.stringify(appState.cases, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `respaldo_raices_bdt_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado');
+    }
+
+    function importCasesJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (!Array.isArray(imported) || imported.length === 0 || !imported[0].consultant) {
+            throw new Error('Formato inválido');
+          }
+          appState.cases = imported;
+          appState.activeCaseId = imported[0].id;
+          saveState();
+          renderAll();
+          closeModal('backupModal');
+          showToast(`Se importaron ${imported.length} expediente(s)`);
+        } catch (err) {
+          showToast('El archivo JSON no es válido', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function restoreDemoCase() {
+      const demo = createDemoCase();
+      demo.id = 'demo-' + Date.now();
+      appState.cases.unshift(demo);
+      appState.activeCaseId = demo.id;
+      saveState();
+      renderAll();
+      closeModal('backupModal');
+      showToast('Caso de ejemplo agregado');
+    }
+
+    function downloadTextReport() {
+      const activeCase = getActiveCase();
+      const c = activeCase.consultant;
+      const birthObj = parseISODate(c.birthDate);
+      const concObj = calculateConception(birthObj, c.gestationDays || 3);
+
+      let lines = [
+        `REPORTE DE ANÁLISIS TRANSGENERACIONAL (BDT)`,
+        `==================================================`,
+        `Consultante: ${c.name}`,
+        `Nacimiento: ${formatDateObj(birthObj)} | Concepción teórica: ${formatDateObj(concObj)}`,
+        `Columna de Afinidad: Columna ${getAffinityColumn(birthObj ? birthObj.month : null)}`,
+        c.profession ? `Profesión: ${c.profession}` : '',
+        c.reason ? `Motivo de consulta: ${c.reason}` : '',
+        ``,
+        `VÍNCULOS DETECTADOS RESPECTO AL CONSULTANTE (±10 DÍAS):`,
+        `--------------------------------------------------`
+      ];
+
+      activeCase.members.forEach(m => {
+        const badges = analyzePairRelation(c, m);
+        lines.push(`* ${m.name} (${m.relation} - Rama ${m.branch})`);
+        if (badges.length === 0) {
+          lines.push(`  - Sin afinidad directa en rango ±10 días.`);
+        } else {
+          badges.forEach(b => lines.push(`  - [${b.label}]: ${b.detail}`));
+        }
+      });
+
+      const blob = new Blob([lines.filter(Boolean).join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `analisis_bdt_${normalizeText(c.name).replace(/\s+/g, '_')}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Reporte de texto descargado');
+    }
+
+    /* ==========================================================================
+       11. HELPERS DE UI (MODALES, TOASTS Y ESCAPE HTML)
+       ========================================================================== */
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-700' : 'bg-salvia-800';
+      el.className = `${bg} text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-lg text-center animate-card`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 2400);
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Inicializar aplicación al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
+```
